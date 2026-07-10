@@ -32,13 +32,45 @@ _ACTION_VERBS: frozenset[str] = frozenset({
 # ── Public entry point ────────────────────────────────────────────
 
 
+def _is_valid_resume_doc(parsed_data: dict) -> bool:
+    """Determine if extracted text actually represents a resume vs random image/text."""
+    raw = parsed_data.get("raw_text", "")
+    words = re.findall(r"\b[a-z]+\b", raw.lower())
+    if len(words) < 35:
+        return False
+
+    has_email = bool(parsed_data.get("email") or re.search(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b", raw))
+    has_phone = bool(parsed_data.get("phone") or re.search(r"(\+\d{1,3}[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}", raw))
+    has_contact = has_email or has_phone or bool(parsed_data.get("linkedin"))
+
+    core_sections = [parsed_data.get("experience"), parsed_data.get("education"), parsed_data.get("skills"), parsed_data.get("summary")]
+    sections_detected = sum(1 for s in core_sections if bool(s))
+
+    if has_contact and sections_detected >= 1:
+        return True
+    if sections_detected >= 2:
+        return True
+    if len(words) >= 80:
+        resume_domain_keywords = {
+            "experience", "education", "skills", "summary", "objective", "employment", 
+            "university", "college", "school", "degree", "bachelor", "master", "phd", "gpa", 
+            "technologies", "certified", "certification", "developer", "engineer", "manager", 
+            "analyst", "intern", "qualifications", "profile", "professional", "career", 
+            "responsibilities", "curriculum", "vitae", "resume", "achievements"
+        }
+        keyword_hits = sum(1 for w in resume_domain_keywords if w in words)
+        if keyword_hits >= 8:
+            return True
+    return False
+
+
 def calculate_score(
     parsed_data: dict,
     ats_result: dict,
     keyword_result: dict,
 ) -> dict:
     """Compute the weighted overall resume score."""
-    if ats_result.get("formatting_score", 0) == 0 or any(i.get("type") == "invalid_resume_document" for i in ats_result.get("issues", [])):
+    if not _is_valid_resume_doc(parsed_data) or ats_result.get("formatting_score", 0) == 0 or any(i.get("type") == "invalid_resume_document" for i in ats_result.get("issues", [])):
         has_jd = keyword_result.get("total_jd_keywords", 0) > 0
         return {
             "overall":          0,

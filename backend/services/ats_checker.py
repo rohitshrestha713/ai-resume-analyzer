@@ -21,24 +21,39 @@ def _is_valid_resume_doc(parsed_data: dict) -> bool:
     """Determine if extracted text actually represents a resume vs random image/text."""
     raw = parsed_data.get("raw_text", "")
     words = re.findall(r"\b[a-z]+\b", raw.lower())
-    if len(words) < 20:
+    if len(words) < 35:
         return False
 
-    has_contact = bool(parsed_data.get("email") or parsed_data.get("phone") or parsed_data.get("linkedin"))
-    has_sections = bool(parsed_data.get("experience") or parsed_data.get("education") or parsed_data.get("skills"))
-    
-    resume_keywords = {
-        "experience", "education", "skills", "summary", "objective", "employment", 
-        "work", "project", "projects", "university", "college", "school", "degree", 
-        "bachelor", "master", "phd", "gpa", "technologies", "certified", "certification", 
-        "developer", "engineer", "manager", "analyst", "intern", "responsible", 
-        "achieved", "developed", "managed", "led", "designed", "implemented", "history",
-        "qualifications", "profile", "professional", "career", "responsibilities"
-    }
-    keyword_hits = sum(1 for w in resume_keywords if w in words)
+    # Check contact info
+    has_email = bool(parsed_data.get("email") or re.search(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b", raw))
+    has_phone = bool(parsed_data.get("phone") or re.search(r"(\+\d{1,3}[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}", raw))
+    has_contact = has_email or has_phone or bool(parsed_data.get("linkedin"))
 
-    if has_contact or has_sections or keyword_hits >= 4:
+    # Check detected core sections
+    core_sections = [parsed_data.get("experience"), parsed_data.get("education"), parsed_data.get("skills"), parsed_data.get("summary")]
+    sections_detected = sum(1 for s in core_sections if bool(s))
+
+    # Rule 1: Contact info + at least 1 core section
+    if has_contact and sections_detected >= 1:
         return True
+
+    # Rule 2: At least 2 core sections (even if contact regex missed)
+    if sections_detected >= 2:
+        return True
+
+    # Rule 3: High domain keyword density + sufficient length (>= 80 words and 8+ distinct resume keywords)
+    if len(words) >= 80:
+        resume_domain_keywords = {
+            "experience", "education", "skills", "summary", "objective", "employment", 
+            "university", "college", "school", "degree", "bachelor", "master", "phd", "gpa", 
+            "technologies", "certified", "certification", "developer", "engineer", "manager", 
+            "analyst", "intern", "qualifications", "profile", "professional", "career", 
+            "responsibilities", "curriculum", "vitae", "resume", "achievements"
+        }
+        keyword_hits = sum(1 for w in resume_domain_keywords if w in words)
+        if keyword_hits >= 8:
+            return True
+
     return False
 
 

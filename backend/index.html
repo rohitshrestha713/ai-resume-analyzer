@@ -1626,8 +1626,8 @@
         history.pushState({ page: 'results' }, '', '#results');
       }
 
-      const atsIssues = data.ats_issues?.issues || [];
-      const isInvalid = (data.score?.overall === 0 && data.score?.grade === 'F') || atsIssues.some(i => i.type === 'invalid_resume_document');
+      const issuesList = data.ats_issues?.issues || [];
+      const isInvalid = (data.score?.overall === 0 && data.score?.grade === 'F') || issuesList.some(i => i.type === 'invalid_resume_document');
       const notAResumeBanner = document.getElementById('not-a-resume-banner');
       const resultsBanner = document.querySelector('.results-banner');
       const resultsGrid = document.querySelector('.results-grid');
