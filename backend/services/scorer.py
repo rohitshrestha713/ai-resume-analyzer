@@ -39,15 +39,26 @@ def _is_valid_resume_doc(parsed_data: dict) -> bool:
     if len(words) < 25:
         return False
 
+    non_resume_indicators = [
+        "falconcloud", "profile information", "current subscription", "cloud simulation hours",
+        "terms of service", "privacy policy", "invite a friend", "billing", "cancel save",
+        "changes saved", "create account", "password", "sign in", "sign up", "login", "logout",
+        "cookie policy", "this is to certify", "certificate of completion", "virtual internship certificate",
+        "has successfully completed", "duality ai"
+    ]
+    non_resume_hits = sum(1 for ind in non_resume_indicators if ind in raw.lower())
+    if non_resume_hits >= 2:
+        return False
+
     has_email = bool(parsed_data.get("email") or re.search(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", raw))
     has_phone = bool(parsed_data.get("phone") or re.search(r"(\+\d{1,3}[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}", raw))
-    has_contact_keyword = any(k in raw.lower() for k in ["linkedin.com", "github.com", "portfolio", "resume", "curriculum vitae"])
+    has_contact_keyword = any(k in raw.lower() for k in ["linkedin.com", "github.com", "portfolio", "curriculum vitae"])
     has_contact = has_email or has_phone or has_contact_keyword or bool(parsed_data.get("linkedin"))
 
     headers = [
         "experience", "education", "skills", "employment", "work history", "career history",
-        "professional background", "projects", "summary", "objective", "qualifications",
-        "profile", "certifications", "publications", "achievements", "work experience"
+        "professional background", "projects", "qualifications", "certifications", "publications",
+        "achievements", "work experience"
     ]
     header_count = sum(1 for h in headers if re.search(r"\b" + re.escape(h) + r"\b", raw.lower()))
 
@@ -61,9 +72,11 @@ def _is_valid_resume_doc(parsed_data: dict) -> bool:
     ]
     domain_score = sum(1 for t in domain_terms if re.search(r"\b" + re.escape(t) + r"\b", raw.lower()))
 
-    if has_contact and (header_count >= 1 or domain_score >= 3):
+    if has_contact and header_count >= 2:
         return True
-    if header_count >= 2 and domain_score >= 3:
+    if has_contact and header_count >= 1 and domain_score >= 3:
+        return True
+    if header_count >= 2 and domain_score >= 4:
         return True
     if domain_score >= 8 and header_count >= 1:
         return True

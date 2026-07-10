@@ -68,15 +68,28 @@ def parse_resume(file_path: str, file_type: str) -> dict:
 
 
 def _parse_pdf(file_path: str) -> tuple[str, dict]:
-    """Return (raw_text, metadata) for a PDF file."""
+    """Return (raw_text, metadata) for a PDF file with OCR fallback for scanned PDFs."""
     doc = fitz.open(file_path)
     pages_text: list[str] = []
     has_images = False
 
     for page in doc:
-        pages_text.append(page.get_text("text"))
+        txt = page.get_text("text")
         if page.get_images(full=False):
             has_images = True
+        if len(txt.split()) < 25:
+            try:
+                import pytesseract
+                from PIL import Image
+                import io
+                pix = page.get_pixmap(dpi=150)
+                img = Image.open(io.BytesIO(pix.tobytes("png")))
+                ocr_txt = pytesseract.image_to_string(img)
+                if len(ocr_txt.split()) > len(txt.split()):
+                    txt = ocr_txt
+            except Exception:
+                pass
+        pages_text.append(txt)
 
     meta = {
         "page_count": len(doc),
