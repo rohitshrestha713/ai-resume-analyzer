@@ -1,0 +1,31 @@
+# Python & FastAPI
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+*.venv
+venv/
+ENV/
+
+# Node & Next.js
+node_modules/
+.next/
+out/
+build/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Docker & Database / Uploads
+postgres_data/
+uploads/*
+!uploads/.gitkeep
+frontend_next_cache/
+
+# Logs & Temporary Files
+*.log
+cf.log
+tunnel.log
+.system_generated/
+scratch/
+.agent/

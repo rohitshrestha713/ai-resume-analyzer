@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Resume Analyzer — Premium Executive Suite</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ── Executive Color Tokens & Theme ──────────────────────────────── */
+    :root {
+      --bg-main: #0B0F19;
+      --bg-surface: rgba(20, 28, 46, 0.75);
+      --bg-subtle: rgba(30, 41, 67, 0.6);
+      --bg-darker: #060911;
+      
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(45, 212, 191, 0.4);
+      --border-focus: #2DD4BF;
+      
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      
+      --accent-teal: #0D9488;
+      --accent-cyan: #06B6D4;
+      --accent-indigo: #6366F1;
+      --accent-glow: rgba(13, 148, 136, 0.35);
+      
+      --success: #22C55E;
+      --success-bg: rgba(34, 197, 94, 0.12);
+      --warning: #F59E0B;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --danger: #EF4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-xl: 1.5rem;
+    }
+
+    /* ── Base Reset & Typography ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Animated Background Glow Mesh ──────────────────────────────── */
+    .bg-mesh {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      background: 
+        radial-gradient(circle at 15% 20%, rgba(13, 148, 136, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(6, 182, 212, 0.10) 0%, transparent 50%);
+      animation: pulseMesh 10s ease-in-out infinite alternate;
+    }
+    @keyframes pulseMesh {
+      0%   { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.05); opacity: 1; }
+    }
+
+    /* ── Top Executive Navbar ───────────────────────────────────────── */
+    .navbar {
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      height: 76px;
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+    .brand-text {
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #FFFFFF, #CBD5E1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 1rem;
+      border-radius: 9999px;
+      background: rgba(13, 148, 136, 0.15);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      color: #2DD4BF;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 0 10px rgba(13, 148, 136, 0.2);
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #2DD4BF;
+      box-shadow: 0 0 8px #2DD4BF;
+      animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes ping {
+      75%, 100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    /* ── Main Workspace Container ───────────────────────────────────── */
+    .container {
+      max-width: 1240px;
+      width: 100%;
+      margin: 3rem auto;
+      padding: 0 2rem;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 3.5rem auto;
+      animation: fadeIn 0.6s ease-out;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #818CF8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: 3.25rem;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #2DD4BF, #06B6D4, #818CF8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Grid Workspace ─────────────────────────────────────────────── */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .grid-2col { grid-template-columns: 1fr; }
+    }
+
+    /* Glass Card */
+    .card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 20px rgba(13, 148, 136, 0.1);
+      transform: translateY(-2px);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .card-title {
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #FFFFFF;
+    }
+
+    /* ── Dropzone ───────────────────────────────────────────────────── */
+    .dropzone {
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 3.5rem 2rem;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.08);
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.15);
+    }
+    .dropzone-icon {
+      width: 64px; height: 64px;
+      margin: 0 auto 1.25rem auto;
+      border-radius: 50%;
+      background: rgba(13, 148, 136, 0.15);
+      border: 1px solid rgba(13, 148, 136, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      color: #2DD4BF;
+      transition: transform 0.3s ease;
+    }
+    .dropzone:hover .dropzone-icon {
+      transform: translateY(-5px) scale(1.1);
+      background: rgba(13, 148, 136, 0.25);
+    }
+    .dropzone h3 { font-size: 1.15rem; color: #FFFFFF; margin-bottom: 0.5rem; }
+    .dropzone p { font-size: 0.9rem; color: var(--text-muted); }
+    .dropzone input[type="file"] { display: none; }
+
+    /* File Preview Badge */
+    .file-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13, 148, 136, 0.15);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      margin-top: 1.25rem;
+      animation: slideUp 0.3s ease-out;
+    }
+    .file-info { display: flex; align-items: center; gap: 0.85rem; }
+    .file-name { font-weight: 700; color: #FFFFFF; font-size: 0.95rem; }
+    .file-size { font-size: 0.8rem; color: #2DD4BF; }
+    .remove-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #F87171;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .remove-btn:hover {
+      background: #EF4444; color: #FFFFFF;
+      transform: rotate(90deg);
+    }
+
+    /* ── Form Inputs & Textarea ─────────────────────────────────────── */
+    .form-label {
+      display: block;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+    }
+    textarea {
+      width: 100%; height: 180px;
+      padding: 1.25rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-family: inherit; font-size: 0.95rem;
+      color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.8);
+      resize: vertical;
+      transition: all 0.25s ease;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+      background: rgba(15, 23, 42, 0.95);
+    }
+    .char-counter {
+      text-align: right; font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 0.4rem; font-family: monospace;
+    }
+
+    /* ── Functional Buttons with Animations ─────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.65rem; width: 100%;
+      padding: 1.15rem 1.75rem;
+      font-size: 1.05rem; font-weight: 700;
+      border-radius: var(--radius-md);
+      border: none; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-decoration: none; position: relative;
+      overflow: hidden;
+    }
+    
+    /* Shimmer Effect on Primary Button */
+    .btn-primary {
+      background: linear-gradient(135deg, #0D9488, #06B6D4, #4F46E5);
+      background-size: 200% 200%;
+      color: #FFFFFF;
+      box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.5);
+      animation: gradientShift 6s ease infinite;
+    }
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: linear-gradient(60deg, transparent, rgba(255,255,255,0.25), transparent);
+      transform: rotate(30deg) translate(-100%, -100%);
+      transition: transform 0.75s ease;
+    }
+    .btn-primary:hover:not(:disabled)::after {
+      transform: rotate(30deg) translate(100%, 100%);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 15px 30px -5px rgba(6, 182, 212, 0.6);
+    }
+    .btn-primary:active:not(:disabled) { transform: translateY(-1px) scale(0.99); }
+    .btn-primary:disabled {
+      background: #334155; color: #64748B;
+      cursor: not-allowed; box-shadow: none;
+      animation: none;
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 67, 0.8);
+      color: #FFFFFF;
+      border: 1px solid var(--border-color);
+      width: auto;
+    }
+    .btn-secondary:hover {
+      background: rgba(45, 60, 95, 0.9);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateX(-3px);
+    }
+
+    /* ── Progress Loader Overlay ────────────────────────────────────── */
+    #progress-section { display: none; margin-top: 2rem; animation: fadeIn 0.4s ease; }
+    .progress-box {
+      background: var(--bg-surface);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 3.5rem; max-width: 650px;
+      margin: 0 auto; text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    }
+    .spinner-container {
+      position: relative; width: 80px; height: 80px;
+      margin: 0 auto 2rem auto;
+    }
+    .spinner {
+      width: 100%; height: 100%;
+      border: 4px solid rgba(45, 212, 191, 0.15);
+      border-top-color: #2DD4BF;
+      border-radius: 50%;
+      animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+    }
+    .spinner-icon {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.5rem;
+    }
+    .step-list {
+      text-align: left; margin-top: 2rem;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .step-item {
+      display: flex; align-items: center; gap: 1rem;
+      font-size: 1rem; color: var(--text-muted);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+    .step-item.active {
+      color: #FFFFFF; font-weight: 600;
+      background: rgba(13, 148, 136, 0.15);
+      border-color: rgba(45, 212, 191, 0.3);
+      transform: scale(1.02);
+    }
+    .step-item.done {
+      color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+      border-color: rgba(34, 197, 94, 0.2);
+    }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+    .step-item.active .step-num { background: #2DD4BF; color: #0F172A; }
+    .step-item.done .step-num   { background: var(--success); color: #0F172A; }
+
+    /* ── Results Dashboard ──────────────────────────────────────────── */
+    #results-section { display: none; animation: fadeIn 0.6s ease; }
+    
+    .results-banner {
+      background: linear-gradient(135deg, rgba(20, 28, 46, 0.9), rgba(13, 148, 136, 0.2));
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: var(--radius-xl);
+      padding: 3rem; margin-bottom: 2.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(13, 148, 136, 0.15);
+      position: relative; overflow: hidden;
+    }
+    @media (max-width: 960px) {
+      .results-banner { flex-direction: column; gap: 2.5rem; text-align: center; }
+    }
+    
+    .score-circle-wrap {
+      display: flex; align-items: center; gap: 2.5rem;
+    }
+    .score-svg-box {
+      position: relative; width: 160px; height: 160px; flex-shrink: 0;
+    }
+    .score-svg-box svg { width: 160px; height: 160px; transform: rotate(-90deg); }
+    .score-bg-circle { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 12; }
+    .score-fill-circle {
+      fill: none; stroke: #2DD4BF; stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+      filter: drop-shadow(0 0 8px #2DD4BF);
+    }
+    .score-val-box {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .score-num { font-size: 2.75rem; font-weight: 800; color: #FFFFFF; line-height: 1; }
+    .score-grade {
+      font-size: 0.9rem; font-weight: 700; color: #2DD4BF;
+      margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    .breakdown-bars { flex: 1; min-width: 280px; max-width: 450px; }
+    .bar-item { margin-bottom: 1.25rem; }
+    .bar-item:last-child { margin-bottom: 0; }
+    .bar-head {
+      display: flex; justify-content: space-between;
+      font-size: 0.9rem; font-weight: 600; color: #E2E8F0;
+      margin-bottom: 0.4rem;
+    }
+    .bar-track {
+      background: rgba(255, 255, 255, 0.1); height: 10px;
+      border-radius: 9999px; overflow: hidden; padding: 2px;
+    }
+    .bar-fill {
+      height: 100%; background: linear-gradient(90deg, #0D9488, #2DD4BF);
+      border-radius: 9999px; width: 0%;
+      transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 10px #2DD4BF;
+    }
+
+    /* Section Grid */
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media (max-width: 960px) { .results-grid { grid-template-columns: 1fr; } }
+
+    .issue-list { display: flex; flex-direction: column; gap: 1rem; }
+    .issue-card {
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid #64748B;
+      background: rgba(15, 23, 42, 0.6);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .issue-card:hover { transform: translateX(4px); background: rgba(15, 23, 42, 0.9); }
+    .issue-card.critical { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.08); }
+    .issue-card.warning  { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .issue-card.info     { border-left-color: var(--accent-cyan); background: rgba(6, 182, 212, 0.08); }
+    
+    .issue-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+    .issue-title { font-weight: 700; font-size: 1rem; color: #FFFFFF; }
+    .badge {
+      font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+      padding: 0.25rem 0.65rem; border-radius: 6px; letter-spacing: 0.05em;
+    }
+    .badge.critical { background: rgba(239, 68, 68, 0.2); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge.warning  { background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge.info     { background: rgba(6, 182, 212, 0.2); color: #22D3EE; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .issue-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.6rem; }
+    .issue-fix { font-size: 0.85rem; font-weight: 600; color: #2DD4BF; }
+
+    /* Keyword Tags */
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+    .tag {
+      font-size: 0.85rem; font-weight: 600;
+      padding: 0.4rem 0.85rem; border-radius: 9999px;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      transition: transform 0.2s ease;
+    }
+    .tag:hover { transform: scale(1.05); }
+    .tag.matched { background: rgba(34, 197, 94, 0.15); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .tag.missing { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 3rem 2rem;
+      background: rgba(11, 15, 25, 0.9);
+      border-top: 1px solid var(--border-color);
+      color: var(--text-dim); font-size: 0.9rem;
+      margin-top: 5rem;
+    }
+
+    /* Keyframes */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Background Glow Mesh -->
+  <div class="bg-mesh"></div>
+
+  <!-- Top Executive Navbar -->
+  <nav class="navbar">
+    <a href="#" class="brand">
+      <div class="brand-icon">✨</div>
+      <span class="brand-text">AI Resume Analyzer</span>
+    </a>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      <span>Local NLP Engine Connected</span>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- Hero Banner -->
+    <section class="hero" id="hero-section">
+      <div class="hero-badge">⚡ Powered by PyMuPDF & spaCy NLP</div>
+      <h1>Elevate Your Resume To <br><span class="gradient-text">A+ ATS Perfection</span></h1>
+      <p>Instantly audit your resume for structural layout traps, semantic keyword gaps, and passive phrasing. Get an executive letter-graded report in seconds.</p>
+    </section>
+
+    <!-- Upload & Job Description Grid -->
+    <section class="grid-2col" id="form-section">
+      <!-- Left Card: Upload Document -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📁 1. Upload Resume Document</h2>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">PDF or DOCX (Max 5 MB)</span>
+        </div>
+        
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon">📄</div>
+          <h3>Drag & Drop Your Resume Here</h3>
+          <p>or <strong style="color: var(--accent-cyan);">click to browse files</strong> on your computer</p>
+          <input type="file" id="file-input" accept=".pdf,.docx,.doc">
+        </div>
+
+        <div class="file-preview" id="file-preview">
+          <div class="file-info">
+            <span style="font-size: 1.75rem;">📎</span>
+            <div>
+              <div class="file-name" id="preview-name">resume.pdf</div>
+              <div class="file-size" id="preview-size">0.0 KB</div>
+            </div>
+          </div>
+          <button class="remove-btn" id="remove-file-btn" title="Remove file">✕</button>
+        </div>
+      </div>
+
+      <!-- Right Card: Job Description -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎯 2. Target Job Description</h2>
+          <span style="font-size: 0.8rem; color: var(--accent-cyan); font-weight: 700;">Recommended for Keyword Match</span>
+        </div>
+        
+        <label class="form-label" for="job-desc">Paste Job Requirements & Responsibilities:</label>
+        <textarea id="job-desc" placeholder="Paste the target job description here. Our TF-IDF engine will calculate semantic cosine similarity and uncover exact keyword & skill gaps..."></textarea>
+        <div class="char-counter" id="char-counter">0 characters</div>
+
+        <div style="margin-top: 1.75rem;">
+          <button class="btn btn-primary" id="analyze-btn" disabled>
+            <span>⚡ Run 360° Executive Audit</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analysis Progress Overlay -->
+    <section id="progress-section">
+      <div class="progress-box">
+        <div class="spinner-container">
+          <div class="spinner"></div>
+          <div class="spinner-icon">✨</div>
+        </div>
+        <h2 style="font-size: 1.75rem; color: #FFFFFF; margin-bottom: 0.5rem;">Analyzing Your Resume...</h2>
+        <p style="color: var(--text-muted);">Our local NLP engines are evaluating layout geometry and semantic density.</p>
+        
+        <div class="step-list">
+          <div class="step-item" id="step-upload">
+            <div class="step-num">1</div>
+            <span>Uploading file to secure local processing server</span>
+          </div>
+          <div class="step-item" id="step-parse">
+            <div class="step-num">2</div>
+            <span>Extracting text structure & geometry via PyMuPDF</span>
+          </div>
+          <div class="step-item" id="step-ats">
+            <div class="step-num">3</div>
+            <span>Auditing ATS parser compatibility & layout traps</span>
+          </div>
+          <div class="step-item" id="step-keywords">
+            <div class="step-num">4</div>
+            <span>Running TF-IDF semantic keyword gap analysis</span>
+          </div>
+          <div class="step-item" id="step-score">
+            <div class="step-num">5</div>
+            <span>Computing final grade & generating actionable advice</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Dashboard -->
+    <section id="results-section">
+      <div style="margin-bottom: 1.75rem; display: flex; justify-content: space-between; align-items: center;">
+        <button class="btn btn-secondary" id="reset-btn">← Analyze Another Resume</button>
+        <span style="font-size: 0.95rem; font-weight: 600; color: var(--accent-cyan);">✨ Executive Audit Complete</span>
+      </div>
+
+      <!-- Top Score Banner -->
+      <div class="results-banner">
+        <div class="score-circle-wrap">
+          <div class="score-svg-box">
+            <svg viewBox="0 0 160 160">
+              <circle class="score-bg-circle" cx="80" cy="80" r="70"></circle>
+              <circle class="score-fill-circle" id="score-ring-fill" cx="80" cy="80" r="70"></circle>
+            </svg>
+            <div class="score-val-box">
+              <span class="score-num" id="overall-score">0</span>
+              <span class="score-grade" id="overall-grade">Grade --</span>
+            </div>
+          </div>
+          <div>
+            <h2 style="font-size: 2rem; color: #FFFFFF; margin-bottom: 0.5rem;">Executive Audit Score</h2>
+            <p style="color: var(--text-muted); max-width: 420px; font-size: 1rem;">Based on structural ATS compatibility, semantic keyword density, and action verb strength.</p>
+          </div>
+        </div>
+
+        <div class="breakdown-bars">
+          <div class="bar-item">
+            <div class="bar-head">
+              <span>ATS Formatting & Layout</span>
+              <strong id="formatting-score-val">0%</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="formatting-bar"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head">
+              <span>JD Keyword Coverage</span>
+              <strong id="keyword-score-val">0%</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="keyword-bar"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head">
+              <span>Content Quality & Verbs</span>
+              <strong id="content-score-val">0%</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="content-bar"></div></div>
+          </div>
+        </div>
+
+        <div style="margin-left: 2rem;">
+          <a href="#" class="btn btn-primary" id="download-report-btn" target="_blank" style="white-space: nowrap; padding: 1.25rem 2rem;">
+            📥 Download Branded PDF Report
+          </a>
+        </div>
+      </div>
+
+      <!-- 4 Section Cards Grid -->
+      <div class="results-grid">
+        
+        <!-- 1. ATS Structural Compatibility -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🤖 ATS Structural Compatibility</h3>
+            <span id="ats-count" style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">0 Issues</span>
+          </div>
+          <div class="issue-list" id="ats-issues-list">
+            <p style="color: var(--text-muted);">No structural ATS issues detected.</p>
+          </div>
+        </div>
+
+        <!-- 2. Semantic Keyword Gaps -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🎯 Semantic Keyword Gaps</h3>
+            <span id="keyword-meta" style="font-size: 0.9rem; font-weight: 700; color: var(--accent-cyan);">0% Match</span>
+          </div>
+          <div id="keyword-section-body">
+            <h4 style="font-size: 0.95rem; color: #4ADE80; margin-bottom: 0.6rem;">✔ Matched Job Keywords</h4>
+            <div class="tags-wrap" id="matched-keywords-list">
+              <span style="color: var(--text-muted); font-size: 0.85rem;">No job description provided.</span>
+            </div>
+            <h4 style="font-size: 0.95rem; color: #F87171; margin-top: 1.75rem; margin-bottom: 0.6rem;">✖ Missing High-Priority Keywords</h4>
+            <div class="tags-wrap" id="missing-keywords-list">
+              <span style="color: var(--text-muted); font-size: 0.85rem;">No job description provided.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Grammar & Professional Tone -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">✍️ Grammar & Professional Tone</h3>
+            <span id="grammar-count" style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">0 Issues</span>
+          </div>
+          <div class="issue-list" id="grammar-issues-list">
+            <p style="color: var(--text-muted);">No grammatical errors detected by LanguageTool.</p>
+          </div>
+        </div>
+
+        <!-- 4. Executive Recommendations -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">💡 Executive Recommendations</h3>
+            <span style="font-size: 0.9rem; font-weight: 700; color: var(--accent-cyan);">Action Verbs & Fixes</span>
+          </div>
+          <div class="issue-list" id="suggestions-list">
+            <p style="color: var(--text-muted);">Analyzing resume structure...</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p style="font-weight: 600; color: #FFFFFF;">AI Resume Analyzer · Premium Executive Web Suite</p>
+    <p style="margin-top: 0.4rem;">Files processed securely on local server (Port 8000) · Never shared or stored permanently.</p>
+  </footer>
+
+  <!-- Vanilla JavaScript Logic -->
+  <script>
+    const API_BASE = window.location.origin.includes("8000") ? "" : "http://localhost:8000";
+    let selectedFile = null;
+    let currentResumeId = null;
+
+    // DOM Elements
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('file-input');
+    const filePreview = document.getElementById('file-preview');
+    const previewName = document.getElementById('preview-name');
+    const previewSize = document.getElementById('preview-size');
+    const removeBtn = document.getElementById('remove-file-btn');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const jobDescInput = document.getElementById('job-desc');
+    const charCounter = document.getElementById('char-counter');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Sections
+    const heroSection = document.getElementById('hero-section');
+    const formSection = document.getElementById('form-section');
+    const progressSection = document.getElementById('progress-section');
+    const resultsSection = document.getElementById('results-section');
+
+    // Drag & Drop
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('dragover'); });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault(); dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) handleFileSelect(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handleFileSelect(e.target.files[0]);
+    });
+
+    removeBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); selectedFile = null; fileInput.value = '';
+      dropzone.style.display = 'block'; filePreview.style.display = 'none';
+      analyzeBtn.disabled = true;
+    });
+
+    jobDescInput.addEventListener('input', () => {
+      charCounter.textContent = `${jobDescInput.value.length} characters`;
+    });
+
+    function handleFileSelect(file) {
+      const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword'];
+      if (!validTypes.includes(file.type) && !file.name.endsWith('.pdf') && !file.name.endsWith('.docx')) {
+        alert("Unsupported file format. Please upload a PDF or DOCX file."); return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("File is too large. Maximum allowed size is 5 MB."); return;
+      }
+      selectedFile = file;
+      previewName.textContent = file.name;
+      previewSize.textContent = (file.size / 1024).toFixed(1) + " KB";
+      dropzone.style.display = 'none'; filePreview.style.display = 'flex';
+      analyzeBtn.disabled = false;
+    }
+
+    // Analysis Pipeline Trigger
+    analyzeBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      heroSection.style.display = 'none'; formSection.style.display = 'none';
+      progressSection.style.display = 'block'; resultsSection.style.display = 'none';
+
+      const setStep = (id, state) => {
+        const el = document.getElementById('step-' + id);
+        el.className = 'step-item ' + state;
+        if (state === 'done') el.querySelector('.step-num').textContent = '✓';
+      };
+
+      try {
+        setStep('upload', 'active');
+        const formData = new FormData(); formData.append('file', selectedFile);
+        const uploadRes = await fetch(`${API_BASE}/api/upload`, { method: 'POST', body: formData });
+        if (!uploadRes.ok) throw new Error((await uploadRes.json()).detail || "Upload failed");
+        const uploadData = await uploadRes.json();
+        currentResumeId = uploadData.resume_id;
+        setStep('upload', 'done');
+
+        setStep('parse', 'active'); await new Promise(r => setTimeout(r, 450)); setStep('parse', 'done');
+        setStep('ats', 'active'); await new Promise(r => setTimeout(r, 450)); setStep('ats', 'done');
+
+        setStep('keywords', 'active');
+        const analyzeRes = await fetch(`${API_BASE}/api/analyze`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ resume_id: currentResumeId, job_description: jobDescInput.value.trim() })
+        });
+        if (!analyzeRes.ok) throw new Error((await analyzeRes.json()).detail || "Analysis failed");
+        const resultData = await analyzeRes.json();
+        setStep('keywords', 'done');
+
+        setStep('score', 'active'); await new Promise(r => setTimeout(r, 350)); setStep('score', 'done');
+
+        setTimeout(() => renderResults(resultData), 450);
+      } catch (err) {
+        alert("Error during analysis: " + err.message);
+        progressSection.style.display = 'none'; heroSection.style.display = 'block'; formSection.style.display = 'grid';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      resultsSection.style.display = 'none'; progressSection.style.display = 'none';
+      heroSection.style.display = 'block'; formSection.style.display = 'grid';
+    });
+
+    // Render Dashboard
+    function renderResults(data) {
+      progressSection.style.display = 'none'; resultsSection.style.display = 'block';
+
+      const score = data.score.overall || 0;
+      document.getElementById('overall-score').textContent = score;
+      document.getElementById('overall-grade').textContent = `Grade ${data.score.grade || '--'}`;
+      
+      // 440 is circumference of radius 70 circle
+      const offset = 440 - (440 * score) / 100;
+      setTimeout(() => { document.getElementById('score-ring-fill').style.strokeDashoffset = offset; }, 100);
+
+      const fmtScore = data.score.formatting_score || 0;
+      const kwScore = data.score.keyword_score || 0;
+      const cntScore = data.score.content_score || 0;
+      
+      document.getElementById('formatting-score-val').textContent = fmtScore + "%";
+      document.getElementById('keyword-score-val').textContent = kwScore + "%";
+      document.getElementById('content-score-val').textContent = cntScore + "%";
+      
+      setTimeout(() => {
+        document.getElementById('formatting-bar').style.width = fmtScore + "%";
+        document.getElementById('keyword-bar').style.width = kwScore + "%";
+        document.getElementById('content-bar').style.width = cntScore + "%";
+      }, 150);
+
+      document.getElementById('download-report-btn').href = `${API_BASE}/api/report/${data.resume_id}`;
+
+      // ATS
+      const atsList = document.getElementById('ats-issues-list');
+      const atsIssues = data.ats_issues?.issues || [];
+      document.getElementById('ats-count').textContent = `${atsIssues.length} Issues Found`;
+      if (atsIssues.length === 0) {
+        atsList.innerHTML = `<p style="color: var(--success); font-weight: 700;">✔ No structural ATS issues detected!</p>`;
+      } else {
+        atsList.innerHTML = atsIssues.map(item => `
+          <div class="issue-card ${item.severity}">
+            <div class="issue-top">
+              <span class="issue-title">${item.message}</span>
+              <span class="badge ${item.severity}">${item.severity}</span>
+            </div>
+            <div class="issue-fix">💡 Fix: ${item.suggestion}</div>
+          </div>
+        `).join('');
+      }
+
+      // Keywords
+      const kwData = data.keyword_analysis;
+      const matchedList = document.getElementById('matched-keywords-list');
+      const missingList = document.getElementById('missing-keywords-list');
+      if (!kwData || kwData.total_jd_keywords === 0) {
+        document.getElementById('keyword-meta').textContent = "No JD Provided";
+        matchedList.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem;">Paste a job description on the previous screen to enable semantic matching.</span>`;
+        missingList.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem;">--</span>`;
+      } else {
+        document.getElementById('keyword-meta').textContent = `${kwData.similarity_score}% Semantic Match`;
+        matchedList.innerHTML = (kwData.matched_keywords || []).map(kw => `<span class="tag matched">✔ ${kw}</span>`).join('') || `<span style="color: var(--text-muted); font-size: 0.85rem;">No matches found.</span>`;
+        missingList.innerHTML = (kwData.missing_keywords || []).map(kw => `<span class="tag missing">✖ ${kw}</span>`).join('') || `<span style="color: var(--success); font-size: 0.85rem;">✔ You matched all key terms!</span>`;
+      }
+
+      // Grammar
+      const grammarList = document.getElementById('grammar-issues-list');
+      const grammarIssues = data.grammar?.issues || [];
+      document.getElementById('grammar-count').textContent = `${grammarIssues.length} Issues Found`;
+      if (grammarIssues.length === 0) {
+        grammarList.innerHTML = `<p style="color: var(--success); font-weight: 700;">✔ No grammatical or tone issues found!</p>`;
+      } else {
+        grammarList.innerHTML = grammarIssues.slice(0, 8).map(item => `
+          <div class="issue-card warning">
+            <div class="issue-top">
+              <span class="issue-title">${item.message}</span>
+              <span class="badge warning">Grammar</span>
+            </div>
+            <div class="issue-desc">Context: "...<em>${item.context}</em>..."</div>
+            ${item.replacements && item.replacements.length > 0 ? `<div class="issue-fix">💡 Suggestion: Replace with "<strong>${item.replacements[0]}</strong>"</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Suggestions
+      const suggList = document.getElementById('suggestions-list');
+      const suggs = data.suggestions || {};
+      let suggHtml = '';
+      if (suggs.priority_fixes && suggs.priority_fixes.length > 0) {
+        suggHtml += `<h4 style="font-size: 0.95rem; color: #FFFFFF; margin-bottom: 0.6rem;">🔥 Priority Action Items</h4>`;
+        suggHtml += suggs.priority_fixes.map(fix => `
+          <div class="issue-card info" style="margin-bottom: 0.75rem;">
+            <div class="issue-top"><span class="issue-title">${fix.action}</span><span class="badge info">Priority ${fix.priority}</span></div>
+          </div>
+        `).join('');
+      }
+      if (suggs.action_verbs && suggs.action_verbs.weak_verbs_found && suggs.action_verbs.weak_verbs_found.length > 0) {
+        suggHtml += `<h4 style="font-size: 0.95rem; color: #FFFFFF; margin-top: 1.25rem; margin-bottom: 0.6rem;">⚡ Action Verb Enhancements</h4>`;
+        suggHtml += `<p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.6rem;">Found weak passive verbs (${suggs.action_verbs.weak_verbs_found.join(', ')}). Try replacing them with high-impact alternatives:</p>`;
+        suggHtml += `<div class="tags-wrap">` + (suggs.action_verbs.recommended_verbs || []).slice(0, 10).map(v => `<span class="tag" style="background: rgba(6, 182, 212, 0.15); color: #22D3EE; border: 1px solid rgba(6, 182, 212, 0.3);">✦ ${v}</span>`).join('') + `</div>`;
+      }
+      if (!suggHtml) suggHtml = `<p style="color: var(--success); font-weight: 700;">✔ Your resume is well-structured with strong action verbs!</p>`;
+      suggList.innerHTML = suggHtml;
+    }
+  </script>
+</body>
+</html>
