@@ -449,14 +449,29 @@
       border-color: rgba(34, 197, 94, 0.2);
     }
     .step-num {
-      width: 28px; height: 28px; border-radius: 50%;
+      width: 28px; min-width: 28px; height: 28px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.8rem; font-weight: 700;
+      font-size: 0.8rem; font-weight: 700; line-height: 1;
       background: rgba(255, 255, 255, 0.05);
       color: var(--text-muted);
+      flex-shrink: 0;
     }
     .step-item.active .step-num { background: #2DD4BF; color: #0F172A; }
-    .step-item.done .step-num   { background: var(--success); color: #0F172A; }
+    .step-item.done .step-num   { background: var(--success); color: #0F172A; font-size: 0.95rem; }
+
+    .input-mode-tabs {
+      display: flex; gap: 0.5rem; margin-bottom: 1rem;
+      background: rgba(15, 23, 42, 0.5); padding: 0.25rem; border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .input-tab-btn {
+      flex: 1; padding: 0.5rem; border: none; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-muted); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .input-tab-btn.active {
+      background: var(--accent-cyan); color: #0F172A; box-shadow: 0 2px 8px rgba(45, 212, 191, 0.25);
+    }
 
     /* ── Results Dashboard ──────────────────────────────────────────── */
     #results-section { display: none; animation: fadeIn 0.6s ease; }
@@ -957,29 +972,43 @@
 
     <!-- Upload & Job Description Grid -->
     <section class="grid-2col" id="form-section">
-      <!-- Left Card: Upload Document -->
+      <!-- Left Card: Upload Document or Paste Text -->
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">📁 1. Upload Resume Document</h2>
-          <span style="font-size: 0.8rem; color: var(--text-muted);">PDF or DOCX (Max 5 MB)</span>
-        </div>
-        
-        <div class="dropzone" id="dropzone">
-          <div class="dropzone-icon">📄</div>
-          <h3>Drag & Drop Your Resume Here</h3>
-          <p>or <strong style="color: var(--accent-cyan);">click to browse files</strong> on your computer</p>
-          <input type="file" id="file-input" accept=".pdf,.docx,.doc">
+          <h2 class="card-title">📁 1. Resume Input</h2>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">PDF, DOCX, TXT, or Image</span>
         </div>
 
-        <div class="file-preview" id="file-preview">
-          <div class="file-info">
-            <span style="font-size: 1.75rem;">📎</span>
-            <div>
-              <div class="file-name" id="preview-name">resume.pdf</div>
-              <div class="file-size" id="preview-size">0.0 KB</div>
-            </div>
+        <div class="input-mode-tabs">
+          <button type="button" class="input-tab-btn active" id="tab-btn-file">📁 Upload File</button>
+          <button type="button" class="input-tab-btn" id="tab-btn-text">📝 Paste Text</button>
+        </div>
+        
+        <!-- File Dropzone -->
+        <div id="mode-file-section">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon">📄</div>
+            <h3>Drag & Drop Your Resume Here</h3>
+            <p>or <strong style="color: var(--accent-cyan);">click to browse files</strong> (.pdf, .docx, .txt, or image)</p>
+            <input type="file" id="file-input" accept=".pdf,.docx,.doc,.txt,.png,.jpg,.jpeg,.webp">
           </div>
-          <button class="remove-btn" id="remove-file-btn" title="Remove file">✕</button>
+
+          <div class="file-preview" id="file-preview">
+            <div class="file-info">
+              <span style="font-size: 1.75rem;">📎</span>
+              <div>
+                <div class="file-name" id="preview-name">resume.pdf</div>
+                <div class="file-size" id="preview-size">0.0 KB</div>
+              </div>
+            </div>
+            <button class="remove-btn" id="remove-file-btn" title="Remove file">✕</button>
+          </div>
+        </div>
+
+        <!-- Paste Text Area -->
+        <div id="mode-text-section" style="display: none;">
+          <textarea id="paste-text-area" placeholder="Paste your complete resume text directly here (Work experience, Education, Skills, Summary...)" style="height: 190px;"></textarea>
+          <div class="char-counter" id="paste-char-counter">0 words</div>
         </div>
       </div>
 
@@ -1273,6 +1302,9 @@
           alert(data.detail || 'Failed to delete item.');
           return;
         }
+        if (typeof currentResumeId !== 'undefined' && currentResumeId === resumeId) {
+          if (typeof resetUploadState === 'function') resetUploadState();
+        }
         loadHistory();
       } catch (err) {
         alert('Network error while deleting item.');
@@ -1418,10 +1450,52 @@
       if (e.target.files.length > 0) handleFileSelect(e.target.files[0]);
     });
 
+    let currentInputMode = 'file'; // 'file' or 'text'
+    const tabBtnFile = document.getElementById('tab-btn-file');
+    const tabBtnText = document.getElementById('tab-btn-text');
+    const modeFileSection = document.getElementById('mode-file-section');
+    const modeTextSection = document.getElementById('mode-text-section');
+    const pasteTextArea = document.getElementById('paste-text-area');
+    const pasteCharCounter = document.getElementById('paste-char-counter');
+
+    function resetUploadState() {
+      selectedFile = null;
+      if (fileInput) fileInput.value = '';
+      if (dropzone) dropzone.style.display = 'block';
+      if (filePreview) filePreview.style.display = 'none';
+      if (pasteTextArea) pasteTextArea.value = '';
+      if (pasteCharCounter) pasteCharCounter.textContent = '0 words';
+      if (analyzeBtn) analyzeBtn.disabled = true;
+      currentResumeId = null;
+    }
+
+    if (tabBtnFile && tabBtnText) {
+      tabBtnFile.addEventListener('click', () => {
+        currentInputMode = 'file';
+        tabBtnFile.classList.add('active'); tabBtnText.classList.remove('active');
+        modeFileSection.style.display = 'block'; modeTextSection.style.display = 'none';
+        analyzeBtn.disabled = (selectedFile === null);
+      });
+      tabBtnText.addEventListener('click', () => {
+        currentInputMode = 'text';
+        tabBtnText.classList.add('active'); tabBtnFile.classList.remove('active');
+        modeFileSection.style.display = 'none'; modeTextSection.style.display = 'block';
+        analyzeBtn.disabled = (pasteTextArea.value.trim().length < 20);
+      });
+    }
+
+    if (pasteTextArea) {
+      pasteTextArea.addEventListener('input', () => {
+        const words = pasteTextArea.value.trim() ? pasteTextArea.value.trim().split(/\s+/).length : 0;
+        if (pasteCharCounter) pasteCharCounter.textContent = `${words} words`;
+        if (currentInputMode === 'text') {
+          analyzeBtn.disabled = (pasteTextArea.value.trim().length < 20);
+        }
+      });
+    }
+
     removeBtn.addEventListener('click', (e) => {
-      e.stopPropagation(); selectedFile = null; fileInput.value = '';
-      dropzone.style.display = 'block'; filePreview.style.display = 'none';
-      analyzeBtn.disabled = true;
+      e.stopPropagation(); resetUploadState();
     });
 
     jobDescInput.addEventListener('input', () => {
@@ -1429,9 +1503,11 @@
     });
 
     function handleFileSelect(file) {
-      const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword'];
-      if (!validTypes.includes(file.type) && !file.name.endsWith('.pdf') && !file.name.endsWith('.docx')) {
-        alert("Unsupported file format. Please upload a PDF or DOCX file."); return;
+      const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'text/plain', 'image/png', 'image/jpeg', 'image/webp'];
+      const validExts = ['.pdf', '.docx', '.doc', '.txt', '.png', '.jpg', '.jpeg', '.webp'];
+      const extMatch = validExts.some(ext => file.name.toLowerCase().endsWith(ext));
+      if (!validTypes.includes(file.type) && !extMatch) {
+        alert("Unsupported file format. Please upload a PDF, DOCX, TXT, or Image file (.png/.jpg/.webp)."); return;
       }
       if (file.size > 5 * 1024 * 1024) {
         alert("File is too large. Maximum allowed size is 5 MB."); return;
@@ -1445,6 +1521,14 @@
 
     // Analysis Pipeline Trigger
     analyzeBtn.addEventListener('click', async () => {
+      if (currentInputMode === 'text') {
+        const textContent = pasteTextArea ? pasteTextArea.value.trim() : '';
+        if (textContent.length < 20) {
+          alert('Please enter or paste more resume text (at least 20 characters).'); return;
+        }
+        selectedFile = new Blob([textContent], { type: 'text/plain' });
+        selectedFile.name = 'pasted_resume.txt';
+      }
       if (!selectedFile) return;
 
       heroSection.style.display = 'none'; formSection.style.display = 'none';
@@ -1492,6 +1576,7 @@
     });
 
     resetBtn.addEventListener('click', () => {
+      if (typeof resetUploadState === 'function') resetUploadState();
       if (window.location.hash === '#results') {
         history.back();
       } else {
@@ -1512,6 +1597,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         if (resultsSection && resultsSection.style.display === 'block') {
+          if (typeof resetUploadState === 'function') resetUploadState();
           resultsSection.style.display = 'none'; progressSection.style.display = 'none';
           heroSection.style.display = 'block'; formSection.style.display = 'grid';
           if (authToken && historySection) historySection.style.display = 'block';

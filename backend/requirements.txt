@@ -6,6 +6,8 @@ python-multipart==0.0.9
 # ── Resume parsing ────────────────────────────────────────────────
 PyMuPDF==1.24.5          # PDF text + layout extraction
 python-docx==1.1.2       # DOCX parsing
+pytesseract==0.3.10      # OCR for image resumes
+pillow==10.3.0           # Image processing
 
 # ── NLP / Keyword matching ────────────────────────────────────────
 spacy==3.7.5              # Named entity recognition

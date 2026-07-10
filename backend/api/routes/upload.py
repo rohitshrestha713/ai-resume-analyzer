@@ -48,26 +48,27 @@ _DOCX_MAGIC = b"PK"   # DOCX is a ZIP archive
 
 
 def _detect_type(content: bytes, filename: str) -> str:
-    """
-    Determine file type from magic bytes.
-    Raises HTTPException 400 on unsupported types.
-    """
-    if content[:4] == _PDF_MAGIC:
+    """Determine file type from magic bytes and extension."""
+    ext = os.path.splitext(filename)[1].lower()
+    if content[:4] == _PDF_MAGIC or ext == ".pdf":
         return "pdf"
-    if content[:2] == _DOCX_MAGIC:
-        # Verify the extension is .docx / .doc (not a random ZIP)
-        ext = os.path.splitext(filename)[1].lower()
-        if ext in (".docx", ".doc"):
-            return "docx"
-        raise HTTPException(
-            status_code=400,
-            detail="File appears to be a ZIP but does not have a .docx extension.",
-        )
+    if content[:2] == _DOCX_MAGIC or ext in (".docx", ".doc"):
+        return "docx"
+    if content[:8] == b"\x89PNG\r\n\x1a\n" or ext == ".png":
+        return "png"
+    if content[:3] == b"\xff\xd8\xff" or ext in (".jpg", ".jpeg"):
+        return "jpg"
+    if content[:4] == b"RIFF" or ext == ".webp":
+        return "webp"
+    if ext == ".txt":
+        return "txt"
+    if ext in (".pdf", ".docx", ".doc", ".txt", ".png", ".jpg", ".jpeg", ".webp"):
+        return ext.lstrip(".")
     raise HTTPException(
         status_code=400,
         detail=(
-            "Unsupported file format. Please upload a PDF (.pdf) "
-            "or Word document (.docx)."
+            "Unsupported file format. Please upload a PDF (.pdf), Word document (.docx/.doc), "
+            "Text file (.txt), or Image (.png/.jpg/.webp)."
         ),
     )
 

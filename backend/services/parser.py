@@ -51,6 +51,10 @@ def parse_resume(file_path: str, file_type: str) -> dict:
         raw_text, meta = _parse_pdf(file_path)
     elif file_type in ("docx", "doc"):
         raw_text, meta = _parse_docx(file_path)
+    elif file_type in ("png", "jpg", "jpeg", "webp", "image"):
+        raw_text, meta = _parse_image(file_path)
+    elif file_type == "txt":
+        raw_text, meta = _parse_txt(file_path)
     else:
         raise ValueError(f"Unsupported file type: {file_type!r}")
 
@@ -105,6 +109,45 @@ def _parse_docx(file_path: str) -> tuple[str, dict]:
         "has_images": len(document.inline_shapes) > 0,
     }
     return raw_text, meta
+
+
+def _parse_image(file_path: str) -> tuple[str, dict]:
+    """Return (raw_text, metadata) for an image file via OCR."""
+    raw_text = ""
+    try:
+        import pytesseract
+        from PIL import Image
+        img = Image.open(file_path)
+        raw_text = pytesseract.image_to_string(img)
+    except Exception:
+        pass
+    if not raw_text.strip():
+        try:
+            doc = fitz.open(file_path)
+            for page in doc:
+                raw_text += page.get_text()
+            doc.close()
+        except Exception:
+            pass
+    meta = {
+        "page_count": 1,
+        "has_images": True,
+    }
+    return raw_text.strip(), meta
+
+
+def _parse_txt(file_path: str) -> tuple[str, dict]:
+    """Return (raw_text, metadata) for a plain text file."""
+    try:
+        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+            raw_text = f.read()
+    except Exception:
+        raw_text = ""
+    meta = {
+        "page_count": 1,
+        "has_images": False,
+    }
+    return raw_text.strip(), meta
 
 
 # ── High-level field extractor ────────────────────────────────────
