@@ -1,5 +1,5 @@
 /* ResumeAI Pro — Service Worker for PWA Offline Support */
-const CACHE_NAME = 'resumeai-v2';
+const CACHE_NAME = 'resumeai-v3';
 const OFFLINE_URLS = ['/'];
 
 // Install: cache the shell
@@ -20,13 +20,12 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: network-first for API calls, cache-first for shell
+// Fetch: bypass service worker completely for non-GET and API calls
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Always use network for API requests
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(fetch(event.request));
+  // Always bypass service worker for API requests or POST/FormData uploads
+  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) {
     return;
   }
 

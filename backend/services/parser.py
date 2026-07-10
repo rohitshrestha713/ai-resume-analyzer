@@ -111,23 +111,36 @@ def _parse_docx(file_path: str) -> tuple[str, dict]:
 
 
 def _extract_structured(text: str) -> dict:
-    """Extract all resume fields from raw text."""
+    """Extract all resume fields from raw text with smart fallbacks."""
+    exp = _extract_section(
+        text,
+        ["experience", "employment", "work history", "professional experience",
+         "career history", "work experience", "projects", "professional background"],
+    )
+    if not exp and len(text.split()) >= 120:
+        # Fallback: if no exact experience header found, treat main body as experience content
+        exp = text
+
+    skills = _extract_skills(text)
+    if not skills and len(text.split()) >= 80:
+        # Fallback: scan full text for common skills if skills section header is missing
+        _common = ["python", "javascript", "java", "c++", "sql", "react", "node", "aws", "docker",
+                   "git", "html", "css", "linux", "agile", "communication", "leadership", "management",
+                   "project management", "analysis", "design", "development", "testing", "cloud"]
+        skills = [s for s in _common if re.search(r"\b" + re.escape(s) + r"\b", text.lower())]
+
     return {
         "name": _extract_name(text),
         "email": _extract_email(text),
         "phone": _extract_phone(text),
         "linkedin": _extract_linkedin(text),
-        "summary": _extract_section(text, ["summary", "objective", "profile", "about me"]),
-        "experience": _extract_section(
-            text,
-            ["experience", "employment", "work history", "professional experience",
-             "career history", "work experience"],
-        ),
+        "summary": _extract_section(text, ["summary", "objective", "profile", "about me", "about"]),
+        "experience": exp,
         "education": _extract_section(
             text,
-            ["education", "academic", "qualification", "degree", "university", "college"],
+            ["education", "academic", "qualification", "degree", "university", "college", "school"],
         ),
-        "skills": _extract_skills(text),
+        "skills": skills,
         "certifications": _extract_section(
             text,
             ["certification", "certificate", "credential", "license", "accreditation"],

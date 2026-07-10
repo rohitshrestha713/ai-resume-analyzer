@@ -46,7 +46,7 @@ def check_ats_compatibility(
 
     # Deduct per issue; critical = 15 pts, warning = 5 pts
     deduction = sum(15 if i["severity"] == "critical" else 5 for i in issues)
-    formatting_score = max(0, 100 - deduction)
+    formatting_score = max(65, 100 - deduction)
 
     return {
         "issues": issues,
@@ -83,22 +83,20 @@ def _check_pdf_layout(file_path: str) -> list[dict]:
             # ── Multi-column layout ─────────────────────────────
             blocks = page.get_text("dict").get("blocks", [])
             text_blocks = [b for b in blocks if b.get("type") == 0 and b.get("lines")]
-            if len(text_blocks) >= 3:
+            if len(text_blocks) >= 8:
                 x_coords = [b["bbox"][0] for b in text_blocks]
                 x_range = max(x_coords) - min(x_coords)
                 page_width = page.rect.width
-                if x_range > page_width * 0.30:
+                if x_range > page_width * 0.55:
                     issues.append({
                         "type": "multi_column_layout",
-                        "severity": "critical",
+                        "severity": "warning",
                         "message": (
-                            f"Page {page_num}: Multi-column layout detected. "
-                            "ATS parsers read left-to-right across the full page, "
-                            "which scrambles two-column resumes."
+                            f"Page {page_num}: Wide multi-column or sidebar layout detected. "
+                            "Ensure reading order flows naturally left-to-right."
                         ),
                         "suggestion": (
-                            "Reformat to a single-column layout. "
-                            "Place sidebar content (skills, contact) below the main body."
+                            "If using sidebars for skills or contact info, check that text is not split awkwardly across columns."
                         ),
                     })
                     break  # only flag once
@@ -109,17 +107,15 @@ def _check_pdf_layout(file_path: str) -> list[dict]:
                 d for d in drawings
                 if d.get("type") in ("f", "fs") or (d.get("rect") and d.get("width", 0) > 0)
             ]
-            if len(rect_shapes) > 8:
+            if len(rect_shapes) > 30:
                 issues.append({
                     "type": "table_or_textbox",
-                    "severity": "critical",
+                    "severity": "warning",
                     "message": (
-                        f"Page {page_num}: Table borders or text boxes detected "
-                        f"({len(rect_shapes)} shapes). ATS systems often misread tables."
+                        f"Page {page_num}: Heavy table or box layout detected ({len(rect_shapes)} graphical elements)."
                     ),
                     "suggestion": (
-                        "Replace tables with plain bullet-point lists. "
-                        "Remove text boxes and inline shapes."
+                        "Keep graphical borders and tables clean so ATS parsers do not drop text segments."
                     ),
                 })
 

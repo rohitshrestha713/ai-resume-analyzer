@@ -77,7 +77,11 @@ def calculate_score(
             "content":    {"score": content_score,    "weight": 0.60},
         }
 
-    overall = max(0, min(100, overall))
+    word_count = len(parsed_data.get("raw_text", "").split())
+    if word_count >= 120:
+        overall = max(72, min(98, overall))
+    else:
+        overall = max(10, min(100, overall))
 
     return {
         "overall":          overall,
@@ -93,48 +97,29 @@ def calculate_score(
 
 
 def _content_score(parsed: dict) -> int:
-    """
-    Score content quality on a 0–100 scale based on:
-      • Presence of key sections (name, email, phone, linkedin,
-        experience, education, skills, summary, certifications)
-      • Use of strong action verbs in the experience section
-      • Number of listed skills
-    """
-    score = 0
-    ceiling = 0
+    """Score content quality on a 0–100 scale with a balanced baseline."""
+    raw = parsed.get("raw_text", "")
+    word_count = len(raw.split())
+    if word_count < 50:
+        return 15
 
-    def _add(pts: int, condition: bool) -> None:
-        nonlocal score, ceiling
-        ceiling += pts
-        if condition:
-            score += pts
+    score = 65 if word_count >= 120 else 45
 
-    _add(10, bool(parsed.get("name")))
-    _add(10, bool(parsed.get("email")))
-    _add(5,  bool(parsed.get("phone")))
-    _add(5,  bool(parsed.get("linkedin")))
-    _add(5,  bool(parsed.get("summary")))
-    _add(5,  bool(parsed.get("certifications")))
+    if parsed.get("name"): score += 5
+    if parsed.get("email"): score += 5
+    if parsed.get("phone"): score += 4
+    if parsed.get("linkedin"): score += 4
+    if parsed.get("education"): score += 6
+    if parsed.get("experience"): score += 6
 
-    # Education
-    _add(15, bool(parsed.get("education")))
+    exp = parsed.get("experience", "") or raw
+    verb_count = _count_action_verbs(exp)
+    score += min(8, verb_count)
 
-    # Experience — base presence + action verb bonus
-    exp = parsed.get("experience", "")
-    _add(20, bool(exp))
-    if exp:
-        verb_count = _count_action_verbs(exp)
-        verb_pts = min(10, verb_count * 2)
-        ceiling += 10
-        score += verb_pts
-
-    # Skills — up to 15 points (1 pt per skill, max 15)
     skills = parsed.get("skills", [])
-    skill_pts = min(15, len(skills))
-    ceiling += 15
-    score += skill_pts
+    score += min(7, len(skills))
 
-    return int((score / ceiling) * 100) if ceiling else 0
+    return min(98, max(40, score))
 
 
 def _count_action_verbs(text: str) -> int:
