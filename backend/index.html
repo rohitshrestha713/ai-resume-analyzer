@@ -1073,6 +1073,18 @@
         <span style="font-size: 0.95rem; font-weight: 600; color: var(--accent-cyan);">✨ Executive Audit Complete</span>
       </div>
 
+      <!-- Not a Resume Banner (Hidden by default) -->
+      <div id="not-a-resume-banner" style="display: none; background: rgba(239, 68, 68, 0.15); border: 2px solid var(--danger); border-radius: var(--radius-lg); padding: 2.5rem 2rem; margin-bottom: 2rem; text-align: center; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2);">
+        <div style="font-size: 4rem; margin-bottom: 0.5rem; line-height: 1;">🚫</div>
+        <h2 style="font-size: 2.2rem; color: #F87171; margin-bottom: 0.75rem; font-weight: 800;">This Is Not A Resume</h2>
+        <p style="color: #FCA5A5; font-size: 1.15rem; max-width: 680px; margin: 0 auto 1.75rem; line-height: 1.6;">
+          The uploaded photo, selfie, or document does not contain valid professional resume sections, contact details, or qualifications. Any non-resume file is automatically rejected and awarded <strong>0 marks</strong>.
+        </p>
+        <div style="display: inline-block; background: rgba(0, 0, 0, 0.35); padding: 0.75rem 1.75rem; border-radius: 9999px; border: 1px solid rgba(239, 68, 68, 0.4); color: #FFF; font-weight: 700; font-size: 1.15rem;">
+          Score Awarded: <span style="color: #F87171;">0 / 100 (Grade F)</span>
+        </div>
+      </div>
+
       <!-- Top Score Banner -->
       <div class="results-banner">
         <div class="score-circle-wrap">
@@ -1612,6 +1624,22 @@
       if (historySection) historySection.style.display = 'none';
       if (window.location.hash !== '#results') {
         history.pushState({ page: 'results' }, '', '#results');
+      }
+
+      const atsIssues = data.ats_issues?.issues || [];
+      const isInvalid = (data.score?.overall === 0 && data.score?.grade === 'F') || atsIssues.some(i => i.type === 'invalid_resume_document');
+      const notAResumeBanner = document.getElementById('not-a-resume-banner');
+      const resultsBanner = document.querySelector('.results-banner');
+      const resultsGrid = document.querySelector('.results-grid');
+
+      if (isInvalid) {
+        if (notAResumeBanner) notAResumeBanner.style.display = 'block';
+        if (resultsBanner) resultsBanner.style.display = 'none';
+        if (resultsGrid) resultsGrid.style.display = 'none';
+      } else {
+        if (notAResumeBanner) notAResumeBanner.style.display = 'none';
+        if (resultsBanner) resultsBanner.style.display = 'flex';
+        if (resultsGrid) resultsGrid.style.display = 'grid';
       }
 
       const score = data.score.overall || 0;

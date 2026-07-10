@@ -129,8 +129,28 @@ async def upload_resume(
     if existing:
         if user_id and existing.user_id != user_id:
             existing.user_id = user_id
+        from services.ats_checker import _is_valid_resume_doc
+        if not _is_valid_resume_doc(existing.parsed_data or {}):
+            existing.ats_issues = {
+                "issues": [{
+                    "type": "invalid_resume_document",
+                    "severity": "critical",
+                    "message": "Not a valid resume: The uploaded document, photo, or selfie does not appear to be a professional resume. No standard sections, contact info, or resume keywords were detected.",
+                    "suggestion": "Please upload a real resume document (.pdf, .docx, or clear text/image of your resume). Random photos or unrelated files receive a score of 0."
+                }],
+                "formatting_score": 0,
+                "total_issues": 1,
+            }
+            existing.score = {
+                "overall": 0, "formatting_score": 0, "keyword_score": 0, "content_score": 0,
+                "grade": "F", "breakdown": {"formatting": {"score": 0, "weight": 0.4}, "keyword": None, "content": {"score": 0, "weight": 0.6}}
+            }
             await db.commit()
             await db.refresh(existing)
+        else:
+            if user_id:
+                await db.commit()
+                await db.refresh(existing)
         return JSONResponse({
             "resume_id":   str(existing.id),
             "filename":    existing.filename,
