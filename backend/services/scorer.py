@@ -37,21 +37,22 @@ def calculate_score(
     ats_result: dict,
     keyword_result: dict,
 ) -> dict:
-    """
-    Compute the weighted overall resume score.
+    """Compute the weighted overall resume score."""
+    if ats_result.get("formatting_score", 0) == 0 or any(i.get("type") == "invalid_resume_document" for i in ats_result.get("issues", [])):
+        has_jd = keyword_result.get("total_jd_keywords", 0) > 0
+        return {
+            "overall":          0,
+            "formatting_score": 0,
+            "keyword_score":    0,
+            "content_score":    0,
+            "grade":            "F",
+            "breakdown":        {
+                "formatting": {"score": 0, "weight": 0.30 if has_jd else 0.40},
+                "keyword":    {"score": 0, "weight": 0.40} if has_jd else None,
+                "content":    {"score": 0, "weight": 0.30 if has_jd else 0.60},
+            },
+        }
 
-    Parameters
-    ----------
-    parsed_data    : dict  Output of services/parser.py
-    ats_result     : dict  Output of services/ats_checker.py
-    keyword_result : dict  Output of services/keyword_matcher.py
-
-    Returns
-    -------
-    dict with keys:
-        overall, formatting_score, content_score, keyword_score,
-        grade, breakdown
-    """
     formatting_score: int = ats_result.get("formatting_score", 70)
     keyword_score: int = keyword_result.get("keyword_score", 0)
     content_score: int = _content_score(parsed_data)
@@ -77,11 +78,7 @@ def calculate_score(
             "content":    {"score": content_score,    "weight": 0.60},
         }
 
-    word_count = len(parsed_data.get("raw_text", "").split())
-    if word_count >= 120:
-        overall = max(72, min(98, overall))
-    else:
-        overall = max(10, min(100, overall))
+    overall = max(10, min(100, overall))
 
     return {
         "overall":          overall,
@@ -97,29 +94,29 @@ def calculate_score(
 
 
 def _content_score(parsed: dict) -> int:
-    """Score content quality on a 0–100 scale with a balanced baseline."""
+    """Score content quality on a 0–100 scale based on completeness, verbs, and skills."""
     raw = parsed.get("raw_text", "")
     word_count = len(raw.split())
     if word_count < 50:
         return 15
 
-    score = 65 if word_count >= 120 else 45
+    score = 40 if word_count >= 120 else 25
 
-    if parsed.get("name"): score += 5
-    if parsed.get("email"): score += 5
-    if parsed.get("phone"): score += 4
-    if parsed.get("linkedin"): score += 4
-    if parsed.get("education"): score += 6
-    if parsed.get("experience"): score += 6
+    if parsed.get("name"): score += 8
+    if parsed.get("email"): score += 8
+    if parsed.get("phone"): score += 7
+    if parsed.get("linkedin"): score += 5
+    if parsed.get("education"): score += 10
+    if parsed.get("experience"): score += 12
 
     exp = parsed.get("experience", "") or raw
     verb_count = _count_action_verbs(exp)
-    score += min(8, verb_count)
+    score += min(10, verb_count * 2)
 
     skills = parsed.get("skills", [])
-    score += min(7, len(skills))
+    score += min(10, len(skills) * 2)
 
-    return min(98, max(40, score))
+    return min(98, max(10, score))
 
 
 def _count_action_verbs(text: str) -> int:

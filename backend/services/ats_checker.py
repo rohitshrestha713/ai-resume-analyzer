@@ -17,7 +17,29 @@ import re
 import fitz  # PyMuPDF
 
 
-# ── Public entry point ────────────────────────────────────────────
+def _is_valid_resume_doc(parsed_data: dict) -> bool:
+    """Determine if extracted text actually represents a resume vs random image/text."""
+    raw = parsed_data.get("raw_text", "")
+    words = re.findall(r"\b[a-z]+\b", raw.lower())
+    if len(words) < 20:
+        return False
+
+    has_contact = bool(parsed_data.get("email") or parsed_data.get("phone") or parsed_data.get("linkedin"))
+    has_sections = bool(parsed_data.get("experience") or parsed_data.get("education") or parsed_data.get("skills"))
+    
+    resume_keywords = {
+        "experience", "education", "skills", "summary", "objective", "employment", 
+        "work", "project", "projects", "university", "college", "school", "degree", 
+        "bachelor", "master", "phd", "gpa", "technologies", "certified", "certification", 
+        "developer", "engineer", "manager", "analyst", "intern", "responsible", 
+        "achieved", "developed", "managed", "led", "designed", "implemented", "history",
+        "qualifications", "profile", "professional", "career", "responsibilities"
+    }
+    keyword_hits = sum(1 for w in resume_keywords if w in words)
+
+    if has_contact or has_sections or keyword_hits >= 4:
+        return True
+    return False
 
 
 def check_ats_compatibility(
@@ -25,16 +47,19 @@ def check_ats_compatibility(
     file_type: str,
     parsed_data: dict,
 ) -> dict:
-    """
-    Run all ATS checks and return a combined result.
+    """Run ATS checks and return formatting score and issues."""
+    if not _is_valid_resume_doc(parsed_data):
+        return {
+            "issues": [{
+                "type": "invalid_resume_document",
+                "severity": "critical",
+                "message": "Not a valid resume: The uploaded document or image does not appear to be a legitimate professional resume. No standard sections, contact info, or resume keywords were detected.",
+                "suggestion": "Please upload a real resume document (.pdf, .docx, or clear text/image of your resume). Random photos or unrelated files receive a score of 0."
+            }],
+            "formatting_score": 0,
+            "total_issues": 1,
+        }
 
-    Returns
-    -------
-    dict with keys:
-        issues          : list of issue dicts (type, severity, message, suggestion)
-        formatting_score: int 0–100
-        total_issues    : int
-    """
     issues: list[dict] = []
 
     if file_type == "pdf":
@@ -46,7 +71,7 @@ def check_ats_compatibility(
 
     # Deduct per issue; critical = 15 pts, warning = 5 pts
     deduction = sum(15 if i["severity"] == "critical" else 5 for i in issues)
-    formatting_score = max(65, 100 - deduction)
+    formatting_score = max(10, min(100, 100 - deduction))
 
     return {
         "issues": issues,
