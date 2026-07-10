@@ -154,19 +154,18 @@ def _parse_txt(file_path: str) -> tuple[str, dict]:
 
 
 def _extract_structured(text: str) -> dict:
-    """Extract all resume fields from raw text with smart fallbacks."""
+    """Extract all resume fields from raw text cleanly."""
     exp = _extract_section(
         text,
         ["experience", "employment", "work history", "professional experience",
          "career history", "work experience", "projects", "professional background"],
     )
-    if not exp and len(text.split()) >= 120:
-        # Fallback: if no exact experience header found, treat main body as experience content
+    has_contact = bool(re.search(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", text) or re.search(r"(\+\d{1,3}[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}", text))
+    if not exp and has_contact and len(text.split()) >= 120:
         exp = text
 
     skills = _extract_skills(text)
-    if not skills and len(text.split()) >= 80:
-        # Fallback: scan full text for common skills if skills section header is missing
+    if not skills and has_contact and len(text.split()) >= 80:
         _common = ["python", "javascript", "java", "c++", "sql", "react", "node", "aws", "docker",
                    "git", "html", "css", "linux", "agile", "communication", "leadership", "management",
                    "project management", "analysis", "design", "development", "testing", "cloud"]

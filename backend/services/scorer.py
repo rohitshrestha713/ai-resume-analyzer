@@ -36,31 +36,38 @@ def _is_valid_resume_doc(parsed_data: dict) -> bool:
     """Determine if extracted text actually represents a resume vs random image/text."""
     raw = parsed_data.get("raw_text", "")
     words = re.findall(r"\b[a-z]+\b", raw.lower())
-    if len(words) < 35:
+    if len(words) < 25:
         return False
 
-    has_email = bool(parsed_data.get("email") or re.search(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b", raw))
+    has_email = bool(parsed_data.get("email") or re.search(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", raw))
     has_phone = bool(parsed_data.get("phone") or re.search(r"(\+\d{1,3}[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}", raw))
-    has_contact = has_email or has_phone or bool(parsed_data.get("linkedin"))
+    has_contact_keyword = any(k in raw.lower() for k in ["linkedin.com", "github.com", "portfolio", "resume", "curriculum vitae"])
+    has_contact = has_email or has_phone or has_contact_keyword or bool(parsed_data.get("linkedin"))
 
-    core_sections = [parsed_data.get("experience"), parsed_data.get("education"), parsed_data.get("skills"), parsed_data.get("summary")]
-    sections_detected = sum(1 for s in core_sections if bool(s))
+    headers = [
+        "experience", "education", "skills", "employment", "work history", "career history",
+        "professional background", "projects", "summary", "objective", "qualifications",
+        "profile", "certifications", "publications", "achievements", "work experience"
+    ]
+    header_count = sum(1 for h in headers if re.search(r"\b" + re.escape(h) + r"\b", raw.lower()))
 
-    if has_contact and sections_detected >= 1:
+    domain_terms = [
+        "university", "college", "school", "degree", "bachelor", "master", "phd", "b.s", "b.a", "m.s", "mba",
+        "gpa", "graduated", "major", "intern", "internship", "developer", "engineer", "analyst", "manager",
+        "director", "consultant", "specialist", "coordinator", "technologies", "tools", "frameworks",
+        "certified", "certification", "responsible", "achieved", "developed", "managed", "led", "designed",
+        "implemented", "orchestrated", "streamlined", "optimized", "collaborated", "spearheaded", "built",
+        "delivered", "executed", "present", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"
+    ]
+    domain_score = sum(1 for t in domain_terms if re.search(r"\b" + re.escape(t) + r"\b", raw.lower()))
+
+    if has_contact and (header_count >= 1 or domain_score >= 3):
         return True
-    if sections_detected >= 2:
+    if header_count >= 2 and domain_score >= 3:
         return True
-    if len(words) >= 80:
-        resume_domain_keywords = {
-            "experience", "education", "skills", "summary", "objective", "employment", 
-            "university", "college", "school", "degree", "bachelor", "master", "phd", "gpa", 
-            "technologies", "certified", "certification", "developer", "engineer", "manager", 
-            "analyst", "intern", "qualifications", "profile", "professional", "career", 
-            "responsibilities", "curriculum", "vitae", "resume", "achievements"
-        }
-        keyword_hits = sum(1 for w in resume_domain_keywords if w in words)
-        if keyword_hits >= 8:
-            return True
+    if domain_score >= 8 and header_count >= 1:
+        return True
+
     return False
 
 
